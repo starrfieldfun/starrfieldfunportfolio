@@ -1,0 +1,48 @@
+/* Starrfield Fun / Work index. Only loaded on /work/. */
+.work-index-v14 {--wi-ink:#151619;--wi-paper:#f5f2ea;--wi-accent:#424dd8;--wi-muted:#575a62;--wi-line:#d6d3ca;--wi-ease:cubic-bezier(.16,1,.3,1);background:var(--wi-paper);color:var(--wi-ink)}
+.work-index-v14 .wi-main {max-width:1440px;width:100%;margin-inline:auto;padding:0 clamp(20px,4vw,60px) clamp(32px,5vw,60px);overflow:visible}
+.work-index-v14 .site-breadcrumbs {max-width:1440px;padding-inline:clamp(20px,4vw,60px)}
+.wi-intro {padding:16px 0 22px;border-bottom:1px solid var(--wi-line)}
+.wi-eyebrow,.wi-projects-label {display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--wi-accent);line-height:1.5}
+.wi-eyebrow span:last-child,.wi-projects-label>span:last-child {color:var(--wi-muted)}
+.wi-intro-row {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,.75fr);gap:24px;align-items:end;margin-top:14px}
+.wi-intro h1 {font-size:clamp(42px,4.5vw,66px);font-weight:700;line-height:.99;letter-spacing:-.065em;max-width:850px}
+.wi-intro h1 em,.wi-ending h2 em {font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;color:var(--wi-accent);letter-spacing:-.04em}
+.wi-intro h1 em {display:block}
+.wi-intro-row>p {font-size:clamp(13px,1.06vw,15px);color:var(--wi-muted);line-height:1.65;max-width:46ch;padding-bottom:3px}
+.wi-projects {padding-top:17px}
+.wi-projects-label {padding-bottom:13px}
+.wi-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.wi-card {min-width:0;scroll-margin-top:92px;animation:wi-enter .65s var(--wi-ease) both;animation-delay:calc(var(--wi-order,0)*45ms)}
+.wi-card-link {display:flex;flex-direction:column;height:100%;overflow:hidden;border-radius:15px;border:1px solid var(--wi-line);background:#fffdf8;color:var(--wi-ink);text-decoration:none;transition:transform .3s var(--wi-ease),border-color .3s,box-shadow .3s}
+.wi-image {display:grid;place-items:center;overflow:hidden;aspect-ratio:16/8.6;background:#e5e2da;border-bottom:1px solid var(--wi-line)}
+.wi-image img {display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;transition:transform .5s var(--wi-ease)}
+.wi-card[id="promptchecker"] .wi-image,.wi-card[id="eternal-shutterwave"] .wi-image {background:#17181b}
+.wi-card[id="pikstiq"] .wi-image {background:#f5f0e7}
+.wi-card-body {padding:13px 15px 12px;flex:1;display:flex;flex-direction:column;min-width:0}
+.wi-card-meta {display:flex;justify-content:space-between;gap:10px;font-size:10px;line-height:1.4;letter-spacing:.07em;text-transform:uppercase;font-weight:800;color:var(--wi-accent)}
+.wi-card-meta span:last-child {color:var(--wi-muted);font-weight:600}
+.wi-card h2 {font-size:clamp(19px,1.75vw,25px);font-weight:750;line-height:1.16;letter-spacing:-.045em;margin:7px 0 5px;overflow-wrap:anywhere}
+.wi-card-body>p {font-size:13px;line-height:1.5;color:var(--wi-muted);margin:0 0 9px}
+.wi-card-bottom {display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #e3e0d8;padding-top:9px;margin-top:auto}
+.wi-tags {font-size:9px;line-height:1.5;font-weight:750;letter-spacing:.045em;color:var(--wi-muted)}
+.wi-open {border:1px solid #cecbc2;border-radius:999px;display:grid;place-items:center;width:34px;height:34px;flex:none;color:var(--wi-accent);transition:background .25s,color .25s,border-color .25s}
+.wi-card-link:focus-visible,.wi-action:focus-visible {outline:3px solid var(--wi-accent);outline-offset:4px}
+.wi-card-link:focus-visible .wi-open {background:var(--wi-ink);color:white;border-color:var(--wi-ink)}
+@media (hover:hover) and (pointer:fine) {.wi-card-link:hover {transform:translateY(-3px);box-shadow:0 14px 28px #15161914;border-color:#a7a5b4}.wi-card-link:hover .wi-open {background:var(--wi-ink);color:#fff;border-color:var(--wi-ink)}.wi-card-link:hover .wi-image img {transform:scale(1.025)}}
+.wi-ending {display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-top:30px;padding-top:22px;border-top:1px solid var(--wi-line)}
+.wi-ending p {font-size:10px;letter-spacing:.1em;font-weight:800;color:var(--wi-accent);margin-bottom:6px}
+.wi-ending h2 {font-size:clamp(32px,3vw,46px);line-height:1.05;letter-spacing:-.05em}
+.wi-actions {display:flex;gap:10px;flex-wrap:wrap}
+.work-index-v14 .wi-action {border:1px solid #aaa8a1;color:var(--wi-ink);background:transparent;min-height:44px!important;gap:16px!important}
+.work-index-v14 .wi-action-primary {background:var(--wi-ink);color:var(--wi-paper);border-color:var(--wi-ink)}
+.work-index-v14 .wi-action span {color:inherit}
+@keyframes wi-enter {from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1050px){.wi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wi-intro-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.wi-card h2{font-size:23px}}
+@media(max-width:640px){.wi-intro{padding-top:8px}.wi-intro-row{grid-template-columns:1fr;gap:14px}.wi-intro h1{font-size:clamp(36px,9.5vw,58px)}.wi-grid{grid-template-columns:1fr;gap:13px}.wi-eyebrow,.wi-projects-label{font-size:9px;letter-spacing:.055em}.wi-projects-label>span:last-child{text-align:right}.wi-card h2{font-size:23px}.wi-ending{align-items:flex-start}.wi-actions{width:100%}.work-index-v14 .wi-action{justify-content:space-between!important;flex:1 1 180px}}
+@media(prefers-reduced-motion:reduce){.wi-card{animation:none}.wi-card-link,.wi-image img,.wi-open{transition:none}.wi-card-link:hover,.wi-card-link:hover .wi-image img{transform:none}}
+/* Keep shared dark navigation readable on this light page. */
+.work-index-v14 .navbar {color:#f5f2ea}
+.work-index-v14 .navbar .logo,.work-index-v14 .navbar .desktop-nav a,.work-index-v14 .navbar .menu-button {color:#f5f2ea}
+.work-index-v14 .navbar .desktop-nav a[aria-current="page"] {color:#a3aaff}
+@media(min-width:1051px){.wi-image{height:clamp(164px,13.2vw,190px);aspect-ratio:auto}.wi-intro{padding:12px 0 18px}.wi-intro-row{margin-top:11px}.wi-intro h1{font-size:clamp(44px,4vw,60px)}.wi-card-body{padding:12px 14px 10px}.wi-card-bottom{padding-top:7px}}
