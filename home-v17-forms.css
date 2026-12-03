@@ -76,3 +76,9 @@ body.home-v18{--h18-sand:#bfc5e2;background:#151619;overflow-x:clip}
 /* Keep the final card scene readable on compact phones without clipping. */
 .h19-magnetic h2 em{display:block}
 @media(max-width:380px),(max-height:700px) and (max-width:760px){.h19-magnetic .h19-scene-label{margin-bottom:6px}.h19-magnetic h2{font-size:clamp(25px,7.5vw,32px);line-height:1.05}.h19-magnetic .h19-scene-lead{font-size:11.5px;line-height:1.35;margin:6px 0 9px}.h19-magnet-grid{gap:6px}.h19-magnet-grid article{padding:7px 10px}.h19-magnet-grid h3{font-size:17px;line-height:1.1;margin:2px 0 3px}.h19-magnet-grid p{font-size:11.5px;line-height:1.35}.h19-magnetic .h19-scene-actions{margin-top:8px}.h19-magnetic .h19-scene-actions a{min-height:32px;font-size:11px;padding:6px 11px}}
+
+/* V22: first paint contains only neutral particles. No solid image fallback. */
+.h18-visual .h22-origin-placeholder{position:absolute;left:50%;top:50%;width:47%;height:57%;transform:translate(-50%,-50%);pointer-events:none;display:block;opacity:1;z-index:1}
+.h18-visual.is-ready .h22-origin-placeholder{display:none}
+.h18-visual:not(.is-ready) #h18-image-layer{visibility:hidden}
+.h18-visual:not(.is-ready) #h18-particles{visibility:hidden}

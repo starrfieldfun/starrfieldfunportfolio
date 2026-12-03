@@ -1,9 +1,9 @@
-/* Starrfield V21: fresh random form per completed disappearance; continuous trace. */
+/* Starrfield V22: first-paint particle placeholder; preserve V21 random cycles and trace. */
 (() => {
 'use strict';
 const $=id=>document.getElementById(id), reduced=matchMedia('(prefers-reduced-motion: reduce)'), fine=matchMedia('(hover: hover) and (pointer: fine)');
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t, smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
-const track=$('h18-track'), stage=$('h18-stage'), scene=$('h18-visual'), canvas=$('h18-particles'), layer=$('h18-image-layer'), trail=$('h18-trail'), template=scene.querySelector('.h18-fallback'), button=$('h18-reveal'), reveal=$('h18-object-reveal'), hint=$('h18-reveal-hint'), credit=$('h18-credit');
+const track=$('h18-track'), stage=$('h18-stage'), scene=$('h18-visual'), canvas=$('h18-particles'), layer=$('h18-image-layer'), trail=$('h18-trail'), button=$('h18-reveal'), reveal=$('h18-object-reveal'), hint=$('h18-reveal-hint'), credit=$('h18-credit');
 const status=$('h18-state'),percent=$('h18-percent'),bar=$('h18-progress'),note=$('h18-scroll-text');
 const sandScene=$('h19-sand-scene'), skillsScene=$('h19-skills'), infoScene=$('h19-magnetic'), prev=$('h19-prev'), next=$('h19-next'), count=$('h19-scene-count');
 const skillBlocks=[...skillsScene.querySelectorAll('.h19-skill')], infoBlocks=[...infoScene.querySelectorAll('.h19-magnet-grid article')];
@@ -14,7 +14,7 @@ const forms=[{key:'porsche',name:'911 GT3 RS',id:'001'},{key:'camera',name:'MIRR
 let form=null,image=null,available=[],cycleArmed=false,cycleNumber=0;
 // Preload all targets so switching a hidden sculpture never waits for a network request.
 const formURL=key=>'/images/site/forms/'+key+'.webp';
-function loadForm(f){return new Promise(resolve=>{const img=new Image();img.onload=()=>resolve({...f,image:img});img.onerror=()=>resolve(null);img.src=formURL(f.key);});}
+function loadForm(f){return new Promise(resolve=>{const img=new Image();let settled=false;const finish=value=>{if(settled)return;settled=true;clearTimeout(timeout);img.onload=img.onerror=null;resolve(value);};const timeout=setTimeout(()=>finish(null),12000);img.onload=()=>finish({...f,image:img});img.onerror=()=>finish(null);img.src=formURL(f.key);});}
 function selectForm(){const alternatives=available.filter(f=>f.key!==form?.key),choices=alternatives.length?alternatives:available;if(!choices.length)return false;
   const chosen=choices[Math.floor(Math.random()*choices.length)];if(form?.key===chosen.key)return false;
   form=chosen;image=chosen.image;scene.dataset.form=form.key;scene.dataset.cycle=String(++cycleNumber);scene.querySelector('.h18-coordinate').textContent='+ FORM / '+form.id;credit.hidden=form.key!=='porsche';reveal.setAttribute('aria-label','Trace a small area of '+form.name+' to reveal its image');return true;
@@ -94,6 +94,6 @@ button.addEventListener('click',()=>{if(!pinned){details();return;}go(current>.9
 prev.addEventListener('click',()=>{if(!pinned)return;go(timeline>.83?.67:timeline>.43?.36:0);});
 next.addEventListener('click',()=>{if(!pinned)return;if(timeline<.34)go(.36);else if(timeline<.65)go(.67);else if(timeline<.96)go(.98);else details();});
 function preference(){if(!ready)return;if(anim)cancelAnimationFrame(anim);anim=0;pinned=!reduced.matches&&innerHeight>480;track.classList.toggle('is-ready',pinned);track.classList.toggle('h19-pinned',pinned);if(!pinned){sandScene.classList.remove('is-inactive');sandScene.inert=false;sandScene.removeAttribute('aria-hidden');for(const el of [skillsScene,infoScene]){el.classList.remove('is-active');el.inert=false;el.removeAttribute('aria-hidden');}timeline=0;}resize();if(pinned){sequence(scrollValue());target=phase(timeline,0,.33);}else target=1;render(target);magnet();}
-function init(){if(ready)return;try{if(!selectForm())throw Error('No form images loaded');build();ready=true;scene.classList.add('is-ready');preference();addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',preference,{passive:true});reduced.addEventListener('change',preference);fine.addEventListener('change',()=>{clearTrail();hint.textContent=fine.matches?'TRACE TO REVEAL THE IMAGE':'TAP TO REVEAL A PATCH';});}catch(e){console.warn('Particle fallback',e);scene.classList.remove('is-ready');track.classList.remove('is-ready','h19-pinned');button.hidden=true;}}
+function init(){if(ready)return;try{if(!selectForm())throw Error('No form images loaded');build();ready=true;preference();scene.classList.add('is-ready');addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',preference,{passive:true});reduced.addEventListener('change',preference);fine.addEventListener('change',()=>{clearTrail();hint.textContent=fine.matches?'TRACE TO REVEAL THE IMAGE':'TAP TO REVEAL A PATCH';});}catch(e){console.warn('Particle fallback',e);ready=false;pinned=false;finished=false;scene.classList.remove('is-ready');track.classList.remove('is-ready','h19-pinned');sandScene.classList.remove('is-inactive');sandScene.inert=false;sandScene.removeAttribute('aria-hidden');for(const el of [skillsScene,infoScene]){el.classList.remove('is-active');el.inert=false;el.removeAttribute('aria-hidden');}reveal.disabled=true;hint.hidden=true;credit.hidden=true;button.hidden=true;}}
 Promise.all(forms.map(loadForm)).then(results=>{available=results.filter(Boolean);if(available.length)init();else button.hidden=true;});
 })();
