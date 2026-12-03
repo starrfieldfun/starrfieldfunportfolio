@@ -1,0 +1,8 @@
+STARRFIELD FUN: BUTTON CORNERS
+Base: public portfolio main 31a8b0d (V22 Loading page fix).
+Back up the five matching files first. Extract this ZIP into the portfolio
+website root, preserving the photography/ and photography/gallery/ directories.
+On a newer/different base, merge just the matching CSS and stylesheet version
+changes instead of replacing HTML.
+Preview Home, Photography and the full Gallery at desktop and mobile widths.
+No JavaScript changed, and nothing has been pushed or deployed.
