@@ -1,0 +1,58 @@
+/* V29 — editorial introductions only. V28 body typography and cards remain intact. */
+:root{--sf29-display:clamp(2.75rem,6.1vw,6rem);--sf29-leading:1.045;--sf29-space:clamp(24px,3.1vw,46px);--sf29-rule:#d6d3ca}
+/* Work: an editorial opening, then the same compact project grid. */
+body.work-index-v14 .wi-intro{padding-block:var(--sf29-space) clamp(26px,3vw,44px)}
+body.work-index-v14 .wi-intro-row{grid-template-columns:minmax(0,2.25fr) minmax(0,.85fr);gap:clamp(24px,4vw,58px);margin-top:22px;align-items:end}
+body.work-index-v14 .wi-intro h1{font-size:clamp(2.5rem,5.55vw,5.5rem);line-height:1.06;letter-spacing:-.055em;max-width:none;margin:0}
+body.work-index-v14 .wi-intro h1 em{line-height:1.06;font-size:1.03em;letter-spacing:-.035em}
+body.work-index-v14 .wi-intro-row>p{max-width:37ch;padding-bottom:5px;margin:0;font-size:clamp(1rem,1.25vw,1.125rem);line-height:1.65}
+body.work-index-v14 .wi-eyebrow{letter-spacing:.10em}
+body.work-index-v14 .wi-projects{padding-top:24px}
+/* About: restore display scale without covering the metadata or signal band. */
+body.sf-compact-v15.about-page .about-main>.about-hero-editorial{padding-top:var(--sf29-space)!important;padding-bottom:clamp(30px,3.3vw,48px)!important;gap:clamp(18px,2vw,30px)}
+body.sf-compact-v15.about-page .about-hero-title h1{font-size:var(--sf29-display)!important;line-height:1.07!important;letter-spacing:-.055em!important;max-width:100%;margin:0}
+body.sf-compact-v15.about-page .about-hero-title h1 span{line-height:1.06;font-size:1.04em;letter-spacing:-.035em}
+/* Services and Contact: leave space beside headlines for copy and the signal animation. */
+body.sf-compact-v15.sf-services-page .sf-services-hero{padding-top:var(--sf29-space)!important;padding-bottom:clamp(28px,3vw,44px)!important}
+body.sf-compact-v15.sf-services-page .sf-services-hero-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:22px}
+body.sf-compact-v15.sf-services-page .sf-services-hero h1{font-size:var(--sf29-display)!important;line-height:var(--sf29-leading)!important;letter-spacing:-.055em}
+body.sf-compact-v15.sf-services-page .sf-services-hero h1 em{font-size:1.04em;letter-spacing:-.035em}
+body.sf-compact-v15.contact-page .contact-editorial-hero{padding-top:var(--sf29-space)!important;padding-bottom:clamp(30px,3.2vw,46px)!important}
+body.sf-compact-v15.contact-page .contact-hero-copy h1{font-size:clamp(2.75rem,5.8vw,5.5rem)!important;line-height:1.08!important;letter-spacing:-.055em!important;margin-top:15px;max-width:100%}
+body.sf-compact-v15.contact-page .contact-hero-copy h1 span{font-size:1.035em;line-height:1.06;letter-spacing:-.035em}
+/* Photography: fit the long wordmark to its available column, not the viewport. */
+body.sf-compact-v15.starrstash .ss-hero{padding-block:var(--sf29-space) clamp(28px,3.4vw,48px)}
+body.sf-compact-v15.starrstash .ss-hero h1{font-size:var(--sf29-display)!important;line-height:1.06!important;letter-spacing:-.055em;margin-block:16px 24px;overflow-wrap:normal}
+body.sf-compact-v15.starrstash .ss-hero h1 em{letter-spacing:-.035em;font-size:1.04em}
+body.sf-compact-v15.starrstash .ss-aperture-hero .ss-hero-title{container-type:inline-size}
+body.sf-compact-v15.starrstash .ss-aperture-hero h1{font-size:clamp(2rem,14.1cqi,6rem)!important;margin:18px 0 0;white-space:normal}
+body.sf-compact-v15.starrstash .ss-aperture-hero .ss-hero-composition{margin-bottom:26px;gap:clamp(20px,3vw,42px)}
+/* Case studies: preserve the distinct brand colours and art; give titles priority. */
+body.sf-compact-v15 .project-detail-main>.project-detail-hero{padding-top:var(--sf29-space)!important;padding-bottom:clamp(30px,3.4vw,48px)!important}
+body.sf-compact-v15 .project-detail-main .project-detail-hero h1{font-size:clamp(3rem,7.5vw,7rem)!important;line-height:1.05!important;letter-spacing:-.055em!important;margin-block:16px 25px!important;overflow-wrap:normal}
+body.sf-compact-v15 .project-detail-main .project-detail-hero h1 span{letter-spacing:-.04em!important;line-height:1.06!important}
+body.sf-compact-v15.project-snpc .project-detail-main .project-detail-hero h1{font-size:clamp(2.5rem,5.8vw,5.5rem)!important}
+body.sf-compact-v15.pikstiq-case-study .pik-case .pik-hero{padding-block:var(--sf29-space) clamp(30px,3.4vw,48px)}
+body.sf-compact-v15.pikstiq-case-study .pik-case .pik-title-block{container-type:inline-size;min-width:0}
+body.sf-compact-v15.pikstiq-case-study .pik-case .pik-title-block h1{font-size:clamp(3rem,23cqi,9rem);line-height:1.05;letter-spacing:-.065em}
+@media(max-width:1050px){
+ body.work-index-v14 .wi-intro-row{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px}
+ body.work-index-v14 .wi-intro h1{font-size:clamp(2.5rem,5.6vw,4.75rem)}
+}
+@media(max-width:760px){
+ :root{--sf29-display:clamp(2.25rem,8.5vw,4rem);--sf29-space:24px}
+ body.work-index-v14 .wi-intro-row,body.sf-compact-v15.sf-services-page .sf-services-hero-grid{grid-template-columns:1fr;gap:18px}
+ body.work-index-v14 .wi-intro h1{font-size:clamp(2.25rem,8.5vw,4rem)}
+ body.work-index-v14 .wi-intro-row>p{font-size:1rem;max-width:50ch}
+ body.sf-compact-v15.contact-page .contact-hero-copy h1{font-size:var(--sf29-display)!important}
+ body.sf-compact-v15 .project-detail-main .project-detail-hero h1{font-size:clamp(2.25rem,8.7vw,4.5rem)!important;overflow-wrap:break-word}
+ body.sf-compact-v15.project-snpc .project-detail-main .project-detail-hero h1{font-size:clamp(2rem,7.4vw,3.75rem)!important}
+ body.sf-compact-v15.pikstiq-case-study .pik-case .pik-title-block h1{font-size:clamp(3rem,23cqi,7rem)}
+ body.sf-compact-v15.starrstash .ss-aperture-hero h1{font-size:clamp(1.875rem,14.1cqi,4.75rem)!important}
+}
+@media(min-width:1100px){
+ body.sf-compact-v15.about-page .about-hero-title h1 span{display:inline}
+ body.sf-compact-v15.about-page .about-hero-title h1 .sf29-about-break{display:initial}
+}
+
+@media(max-width:1099px){body.sf-compact-v15.about-page .about-hero-title h1 .sf29-about-break{display:none}}

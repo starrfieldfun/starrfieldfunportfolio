@@ -1,15 +1,15 @@
-/* Starrfield V22: first-paint particle placeholder; preserve V21 random cycles and trace. */
+/* Starrfield V26: smooth optical glass and early particle reveal. */
 (() => {
 'use strict';
 const $=id=>document.getElementById(id), reduced=matchMedia('(prefers-reduced-motion: reduce)'), fine=matchMedia('(hover: hover) and (pointer: fine)');
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t, smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
-const track=$('h18-track'), stage=$('h18-stage'), scene=$('h18-visual'), canvas=$('h18-particles'), layer=$('h18-image-layer'), trail=$('h18-trail'), button=$('h18-reveal'), reveal=$('h18-object-reveal'), hint=$('h18-reveal-hint'), credit=$('h18-credit');
+const track=$('h18-track'), stage=$('h18-stage'), scene=$('h18-visual'), canvas=$('h18-particles'), layer=$('h18-image-layer'), liquid=$('h25-lens'), ribbon=$('h25-ribbon'), button=$('h18-reveal'), reveal=$('h18-object-reveal'), hint=$('h18-reveal-hint'), credit=$('h18-credit');
 const status=$('h18-state'),percent=$('h18-percent'),bar=$('h18-progress'),note=$('h18-scroll-text');
 const sandScene=$('h19-sand-scene'), skillsScene=$('h19-skills'), infoScene=$('h19-magnetic'), prev=$('h19-prev'), next=$('h19-next'), count=$('h19-scene-count');
 const skillBlocks=[...skillsScene.querySelectorAll('.h19-skill')], infoBlocks=[...infoScene.querySelectorAll('.h19-magnet-grid article')];
 let timeline=0,pinned=false;
-const ctx=canvas.getContext('2d'), lc=layer.getContext('2d'), tc=trail.getContext('2d');
-if(!ctx||!lc||!tc)return;
+const ctx=canvas.getContext('2d'), lc=layer.getContext('2d');
+if(!ctx||!lc)return;
 const forms=[{key:'porsche',name:'911 GT3 RS',id:'001'},{key:'camera',name:'MIRRORLESS CAMERA',id:'002'},{key:'cube',name:'RUBIK’S CUBE',id:'003'}];
 let form=null,image=null,available=[],cycleArmed=false,cycleNumber=0;
 // Preload all targets so switching a hidden sculpture never waits for a network request.
@@ -19,8 +19,8 @@ function selectForm(){const alternatives=available.filter(f=>f.key!==form?.key),
   const chosen=choices[Math.floor(Math.random()*choices.length)];if(form?.key===chosen.key)return false;
   form=chosen;image=chosen.image;scene.dataset.form=form.key;scene.dataset.cycle=String(++cycleNumber);scene.querySelector('.h18-coordinate').textContent='+ FORM / '+form.id;credit.hidden=form.key!=='porsche';reveal.setAttribute('aria-label','Trace a small area of '+form.name+' to reveal its image');return true;
 }
-let particles=[],W=0,H=0,iw=0,ih=0,scale=1,ox=0,oy=0,dpr=1,tdpr=1,current=0,target=0,ready=false,finished=false,anim=0,trailAnim=0,points=[],last=null,lastMouse=null;
-const source=document.createElement('canvas'), mask=document.createElement('canvas'), mc=mask.getContext('2d'), feather=document.createElement('canvas'), fc=feather.getContext('2d'), trailCore=document.createElement('canvas'), tcc=trailCore.getContext('2d');
+let particles=[],W=0,H=0,iw=0,ih=0,scale=1,ox=0,oy=0,dpr=1,current=0,target=0,ready=false,finished=false,anim=0,trailAnim=0,points=[],last=null,lastMouse=null;
+const source=document.createElement('canvas'), mask=document.createElement('canvas'), mc=mask.getContext('2d'), feather=document.createElement('canvas'), fc=feather.getContext('2d');
 const palette=['#393d50','#525973','#727a9c','#939bc3','#b0b8dc','#cdd3ed','#e0e4f5','#f5f2ea'];
 let seed=17017;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
 function build(){
@@ -37,25 +37,90 @@ function build(){
   if(!particles.length)throw Error('Empty form');
 }
 function clearReveal(){lc.clearRect(0,0,W,H);scene.dataset.trace='off';}
-function clearTrail(){points=[];last=null;tc.clearRect(0,0,innerWidth,innerHeight);clearReveal();}
+function clearTrail(){points=[];last=null;hideLiquid();clearReveal();}
 function requestTrail(){if(!trailAnim&&points.length)trailAnim=requestAnimationFrame(draw);}
-function resize(){dpr=Math.min(devicePixelRatio||1,1.75);tdpr=Math.min(devicePixelRatio||1,2);W=scene.clientWidth;H=scene.clientHeight;for(const c of [canvas,layer,mask,feather]){c.width=Math.max(1,Math.round(W*dpr));c.height=Math.max(1,Math.round(H*dpr));}for(const c of [ctx,lc,mc])c.setTransform(dpr,0,0,dpr,0,0);trail.width=Math.round(innerWidth*tdpr);trail.height=Math.round(innerHeight*tdpr);tc.setTransform(tdpr,0,0,tdpr,0,0);trailCore.width=trail.width;trailCore.height=trail.height;tcc.setTransform(tdpr,0,0,tdpr,0,0);layoutForm();clearTrail();if(ready)render(current);}
+function resize(){dpr=Math.min(devicePixelRatio||1,1.75);W=scene.clientWidth;H=scene.clientHeight;for(const c of [canvas,layer,mask,feather]){c.width=Math.max(1,Math.round(W*dpr));c.height=Math.max(1,Math.round(H*dpr));}for(const c of [ctx,lc,mc])c.setTransform(dpr,0,0,dpr,0,0);layoutForm();clearTrail();if(ready)render(current);}
 function layoutForm(){scale=Math.min(W*.82/iw,H*.76/ih);ox=(W-iw*scale)/2;oy=(H-ih*scale)/2;Object.assign(reveal.style,{width:iw*scale+'px',height:ih*scale+'px',left:ox+'px',top:oy+'px'});}
 // Only reselect once per completed form, after the scene has faded out or the sphere is restored.
 // Keep viewport trail samples; only clear the old image mask.
 function renewForm(){if(!cycleArmed)return;cycleArmed=false;if(!selectForm())return;build();layoutForm();clearReveal();render(current);requestTrail();}
-function render(t){current=clamp(t);ctx.clearRect(0,0,W,H);const cx=W*.5,cy=H*.5,r=Math.min(H*.285,W*.235),burst=Math.sin(Math.PI*smooth(clamp(t/.90)))*.86,settled=smooth((t-.52)/.48),grain=Math.max(.62,Math.min(2.1,scale*2.7));for(const p of particles){const u=smooth(clamp((t-p.delay)/(1-p.delay))),m=smooth((u-.10)/.90),scatter=burst*(1-m*.30),x=cx+mix(p.bx*r,p.x*scale,m)+p.ex*W*.31*scatter,y=cy+mix(p.by*r,p.y*scale,m)+p.ey*H*.28*scatter;ctx.fillStyle=palette[Math.round(mix(p.bcol,p.col,settled))];ctx.globalAlpha=mix(.48+.5*(p.z+1)/2,1,settled);const sz=grain*p.size*(1+.16*(1-settled));ctx.fillRect(x,y,sz,sz);}ctx.globalAlpha=1;
+const revealStart=.78, revealFull=.90;
+function canReveal(){return ready&&current>=revealStart&&(!pinned||timeline<.46);}
+function syncReveal(){const active=canReveal();if(active!==finished){finished=active;reveal.disabled=!active;hint.hidden=!active;hint.textContent=fine.matches?'TRACE TO REVEAL THE IMAGE':'TAP TO REVEAL A PATCH';if(!active)clearReveal();requestTrail();}}
+function render(t){current=clamp(t);t=current;ctx.clearRect(0,0,W,H);const cx=W*.5,cy=H*.5,r=Math.min(H*.285,W*.235),burst=Math.sin(Math.PI*smooth(clamp(t/.81)))*.86,settled=smooth((t-.48)/.42),grain=Math.max(.62,Math.min(2.1,scale*2.7));for(const p of particles){const u=smooth(clamp((t/.90-p.delay)/(1-p.delay))),m=smooth((u-.10)/.90),scatter=burst*(1-m*.30),x=cx+mix(p.bx*r,p.x*scale,m)+p.ex*W*.31*scatter,y=cy+mix(p.by*r,p.y*scale,m)+p.ey*H*.28*scatter;ctx.fillStyle=palette[Math.round(mix(p.bcol,p.col,settled))];ctx.globalAlpha=mix(.48+.5*(p.z+1)/2,1,settled);const sz=grain*p.size*(1+.16*(1-settled));ctx.fillRect(x,y,sz,sz);}ctx.globalAlpha=1;
   stage.style.setProperty('--p',current.toFixed(4));stage.style.setProperty('--settled',settled.toFixed(4));bar.style.width=`${Math.round(t*100)}%`;percent.textContent=`${String(Math.round(t*100)).padStart(3,'0')}%`;status.textContent=t<.12?'ORIGIN / PARTICLE FIELD':t<.87?'DISPERSION / IN MOTION':'FORM / '+form.name;note.textContent=t>.92?'Discover my skills':'Scroll to transform';button.querySelector('.h18-scroll-icon').textContent='↓';
-  const done=t>=.998&&(!pinned||timeline<.46);if(done&&pinned&&timeline>=.33&&timeline<.42)cycleArmed=true;if(done!==finished){finished=done;reveal.disabled=!done;hint.hidden=!done;hint.textContent=fine.matches?'TRACE TO REVEAL THE IMAGE':'TAP TO REVEAL A PATCH';if(!done)clearReveal();requestTrail();}
+  const done=t>=.998&&(!pinned||timeline<.46);if(done&&pinned&&timeline>=.33&&timeline<.42)cycleArmed=true;syncReveal();if(finished)requestTrail();
 }
-// Paint the path on a separate buffer, then feather its full union. The overlap
-// between successive samples does not create separate hard outlines.
-const duration=1050,brush=()=>innerWidth<760?38:52,softness=()=>innerWidth<760?9:15;
+// Keep the sculpture reveal independent from the page effect.
+// The page layer uses a cursor-following optical trace instead of a circular lens.
+const duration=1120,brush=()=>innerWidth<760?44:62,softness=()=>innerWidth<760?12:19;
+const rc=ribbon.getContext('2d');let glassTime=0;
+const glassLife=560;
+function clearRibbon(){if(!rc)return;rc.setTransform(1,0,0,1,0,0);rc.clearRect(0,0,ribbon.width||0,ribbon.height||0);}
+function hideLiquid(){liquid.hidden=true;ribbon.hidden=true;clearRibbon();glassTime=0;}
+function fitRibbon(){if(ribbon.width!==innerWidth||ribbon.height!==innerHeight){ribbon.width=innerWidth;ribbon.height=innerHeight;}}
 function blurredCopy(dest,src,pixelRatio,blur){dest.save();dest.setTransform(1,0,0,1,0,0);dest.filter=`blur(${blur*pixelRatio}px)`;dest.drawImage(src,0,0);dest.restore();}
-function paint(c,pts,t,dx=0,dy=0,color='255,255,255',opacity=1){for(let i=0;i<pts.length;i++){const b=pts[i],a=pts[i-1],life=clamp(1-(t-b.t)/duration);if(!life)continue;c.fillStyle=c.strokeStyle=`rgba(${color},${opacity*smooth(life)})`;c.lineWidth=brush()*(.72+.28*life);c.lineCap='round';c.lineJoin='round';c.beginPath();if(a&&!b.break&&b.t-a.t<110){c.moveTo(a.x-dx,a.y-dy);c.lineTo(b.x-dx,b.y-dy);c.stroke();}else{c.arc(b.x-dx,b.y-dy,c.lineWidth/2,0,Math.PI*2);c.fill();}}}
-function draw(t){trailAnim=0;points=points.filter(p=>t-p.t<duration);tc.clearRect(0,0,innerWidth,innerHeight);lc.clearRect(0,0,W,H);const rect=scene.getBoundingClientRect();const active=finished&&(!pinned||timeline<.46)&&rect.bottom>0&&rect.top<innerHeight;
-  if(fine.matches&&!reduced.matches&&!document.body.classList.contains('menu-open')){tcc.clearRect(0,0,innerWidth,innerHeight);paint(tcc,points.filter(p=>!p.touch),t,0,0,'149,161,255',.28);blurredCopy(tc,trailCore,tdpr,softness()*.75);if(active){tc.globalCompositeOperation='destination-out';tc.drawImage(source,rect.left+ox,rect.top+oy,iw*scale,ih*scale);tc.globalCompositeOperation='source-over';}}
-  if(active&&points.length){mc.clearRect(0,0,W,H);paint(mc,points,t,rect.left,rect.top);fc.clearRect(0,0,feather.width,feather.height);blurredCopy(fc,mask,dpr,softness());lc.drawImage(source,ox,oy,iw*scale,ih*scale);lc.globalCompositeOperation='destination-in';lc.drawImage(feather,0,0,W,H);lc.globalCompositeOperation='source-over';scene.dataset.trace='on';}else scene.dataset.trace='off';
+function paint(c,pts,t,dx=0,dy=0){
+  for(let i=0;i<pts.length;i++){
+    const b=pts[i],a=pts[i-1],life=clamp(1-(t-b.t)/duration);if(!life)continue;
+    const width=brush()*(.57+.43*life);
+    c.fillStyle=c.strokeStyle=`rgba(255,255,255,${smooth(life)})`;
+    c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();
+    if(a&&!b.break&&b.t-a.t<110){c.moveTo(a.x-dx,a.y-dy);c.lineTo(b.x-dx,b.y-dy);c.stroke();}
+    else{c.arc(b.x-dx,b.y-dy,width/2,0,Math.PI*2);c.fill();}
+  }
+}
+function strokeTrace(a,b,life){
+  if(!a||!b||b.break)return;
+  const d=Math.hypot(b.x-a.x,b.y-a.y);if(d<.6)return;
+  const glow=brush()*(.54+.46*life), core=brush()*(.20+.26*life);
+  rc.save();
+  rc.lineCap='round';rc.lineJoin='round';
+  rc.filter=`blur(${18*dpr}px)`;
+  rc.strokeStyle=`rgba(255,255,255,${0.028*life})`;
+  rc.lineWidth=glow;
+  rc.beginPath();rc.moveTo(a.x,a.y);rc.lineTo(b.x,b.y);rc.stroke();
+  rc.filter=`blur(${11*dpr}px)`;
+  rc.strokeStyle=`rgba(12,16,28,${0.045*life})`;
+  rc.lineWidth=glow*.72;
+  rc.beginPath();rc.moveTo(a.x,a.y+1.4);rc.lineTo(b.x,b.y+1.4);rc.stroke();
+  rc.filter=`blur(${5*dpr}px)`;
+  rc.strokeStyle=`rgba(255,255,255,${0.070*life})`;
+  rc.lineWidth=core;
+  rc.beginPath();rc.moveTo(a.x,a.y);rc.lineTo(b.x,b.y);rc.stroke();
+  rc.restore();
+}
+function distortPage(t){
+  if(!rc||!fine.matches||reduced.matches||document.body.classList.contains('menu-open')){hideLiquid();return;}
+  const trail=points.filter(p=>!p.touch&&t-p.t<glassLife).slice(-26);
+  const latest=trail.at(-1);
+  if(!latest){hideLiquid();return;}
+  fitRibbon();
+  ribbon.hidden=false; liquid.hidden=true;
+  rc.setTransform(1,0,0,1,0,0); rc.clearRect(0,0,ribbon.width,ribbon.height);
+  glassTime=t;
+  for(let i=1;i<trail.length;i++){
+    const a=trail[i-1],b=trail[i];
+    const life=smooth(clamp(1-(t-b.t)/glassLife));
+    strokeTrace(a,b,life);
+  }
+  const headLife=smooth(clamp(1-(t-latest.t)/glassLife));
+  const radius=brush()*(.18+.32*headLife);
+  const glow=rc.createRadialGradient(latest.x-6,latest.y-8,0,latest.x,latest.y,radius*2.4);
+  glow.addColorStop(0,`rgba(255,255,255,${0.095*headLife})`);
+  glow.addColorStop(.35,`rgba(255,255,255,${0.048*headLife})`);
+  glow.addColorStop(1,'rgba(255,255,255,0)');
+  rc.save();
+  rc.filter=`blur(${4*dpr}px)`;
+  rc.fillStyle=glow;
+  rc.beginPath();rc.arc(latest.x,latest.y,radius*2.4,0,Math.PI*2);rc.fill();
+  rc.restore();
+}
+function draw(t){
+  trailAnim=0;points=points.filter(p=>t-p.t<duration);lc.clearRect(0,0,W,H);
+  const rect=scene.getBoundingClientRect(),active=finished&&(!pinned||timeline<.46)&&rect.bottom>0&&rect.top<innerHeight;
+  if(active&&points.some(p=>p.x>=rect.left-80&&p.x<=rect.right+80&&p.y>=rect.top-80&&p.y<=rect.bottom+80)){mc.clearRect(0,0,W,H);paint(mc,points,t,rect.left,rect.top);fc.clearRect(0,0,feather.width,feather.height);blurredCopy(fc,mask,dpr,softness());lc.globalAlpha=smooth((current-revealStart)/(revealFull-revealStart));lc.drawImage(source,ox,oy,iw*scale,ih*scale);lc.globalAlpha=1;lc.globalCompositeOperation='destination-in';lc.drawImage(feather,0,0,W,H);lc.globalCompositeOperation='source-over';scene.dataset.trace='on';}else scene.dataset.trace='off';
+  distortPage(t);
   if(points.length)trailAnim=requestAnimationFrame(draw);
 }
 function addPoint(x,y,touch=false,forceBreak=false){const t=performance.now(),p={x,y,t,touch};if(last&&!forceBreak&&last.touch===touch&&t-last.t<110){const n=Math.min(24,Math.max(1,Math.ceil(Math.hypot(x-last.x,y-last.y)/12)));for(let i=1;i<=n;i++)points.push({x:mix(last.x,x,i/n),y:mix(last.y,y,i/n),t:mix(last.t,t,i/n),touch});}else{p.break=true;points.push(p);}last=p;if(points.length>160)points.splice(0,points.length-160);if(!trailAnim)trailAnim=requestAnimationFrame(draw);}
@@ -80,8 +145,7 @@ function sequence(p){
   skillBlocks.forEach((el,i)=>{const e=phase(p,.44+i*.013,.59+i*.013),out=phase(p,.73+i*.007,.82+i*.007),land=bounce(e),lift=smooth(out);const tilt=(i%2?1:-1)*(3+i%3);el.style.setProperty('--sx',((i%2?1:-1)*(24+i*4)*(1-land))+'px');el.style.setProperty('--sy',(-Math.max(350,innerHeight*.68)*(1-land)-Math.max(450,innerHeight*.8)*lift)+'px');el.style.setProperty('--sr',(tilt*(1-land)+tilt*lift)+'deg');el.style.setProperty('--so',(smooth(e*3)*(1-smooth(out))).toFixed(4));});
   infoBlocks.forEach((el,i)=>{const f=phase(p,.80+i*.025,.94+i*.018),m=bounce(f),dx=[-200,0,200][i],dy=[85,170,85][i],r=[-8,3,8][i];el.style.setProperty('--ix',dx*(1-m)+'px');el.style.setProperty('--iy',dy*(1-m)+'px');el.style.setProperty('--ir',r*(1-m)+'deg');el.style.setProperty('--io',smooth(f*2.5).toFixed(4));});
   count.textContent=p<.48?'01 / 03':p<.82?'02 / 03':'03 / 03';prev.disabled=p<.005;next.setAttribute('aria-label',p>=.96?'Continue to portfolio details':'Next animation moment');
-  if(p>=.46&&finished){finished=false;reveal.disabled=true;hint.hidden=true;clearReveal();requestTrail();}
-  if(p<.46&&current>=.998&&!finished)render(current);
+  syncReveal();
 }
 function tick(){anim=0;const delta=target-current;if(Math.abs(delta)<.001){render(target);if(pinned&&timeline<=.025&&target<=.001&&cycleArmed)renewForm();return;}render(current+delta*.20);anim=requestAnimationFrame(tick);}
 // Keep viewport-space samples alive during wheel, trackpad and programmatic scroll.
